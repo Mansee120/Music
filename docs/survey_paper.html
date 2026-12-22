@@ -486,6 +486,27 @@ benchmark: the evaluation set is small (50 clips), the proposed system&rsquo;s m
 the same embedding family used in its optimization loop, and no statistical significance testing
 is reported.</p>
 
+<h3>E. Reproducibility and Setup</h3>
+<p>The reference implementation is released as open-source software and is designed to be
+reproduced on commodity hardware without a GPU. Basic setup proceeds in four steps:</p>
+<ol class="enum">
+  <li>Clone the repository (<a href="https://github.com/Mansee120/Music">https://github.com/Mansee120/Music</a>)
+  and enter the project directory.</li>
+  <li>Create a virtual environment with <i>python -m venv .venv</i> and activate it.</li>
+  <li>Install the lightweight CPU-only dependencies with <i>pip install -r requirements.txt</i>
+  (NumPy, OpenCV, SciPy, Matplotlib, PyYAML). The optional neural backends (<i>torch</i>,
+  <i>transformers</i>) enable MusicGen-style synthesis, BLIP captioning and CLAP scoring when
+  available, and the pipeline degrades gracefully without them.</li>
+  <li>Run <i>python main.py --demo</i> to execute the full pipeline on a synthesized four-scene
+  clip, or <i>python web/app.py</i> to launch the browser interface at
+  <i>http://127.0.0.1:8000</i>.</li>
+</ol>
+<p>The test suite is executed with <i>python -m unittest discover -s tests -v</i>, and the web
+application can also be built as a container from the provided Dockerfile. All artifacts&mdash;plans,
+audio, figures and the SQLite run database&mdash;are written to the <i>outputs/</i> and
+<i>data/</i> directories, so a fresh clone reproduces the reported behaviour deterministically
+for a fixed random seed.</p>
+
 <h2 id="s10"><span class="num">X.</span> Open Challenges and Future Directions</h2>
 
 <ol class="enum">

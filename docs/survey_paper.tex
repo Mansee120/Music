@@ -243,6 +243,16 @@ Proposed (TSA+SAF+FGR) & \textbf{0.841} & \textbf{0.826} & \textbf{0.819} & 37.4
 
 Three observations follow. First, adding video captions improves temporal alignment over text-only prompting (0.324 to 0.491), confirming that visual grounding matters. Second, explicit temporal planning raises alignment to 0.826---more than 33 percentage points over the caption baseline---while semantic similarity rises to 0.841 and emotion agreement to 0.819. Third, the gains cost about 9~s of additional runtime relative to the caption baseline, still within the 45~s budget. The results should be read as evidence for the architecture rather than as a definitive benchmark: the evaluation set is small (50 clips), the proposed system's metrics come from the same embedding family used in its optimization loop, and no statistical significance testing is reported.
 
+\subsection{Reproducibility and Setup}
+The reference implementation is released as open-source software and is designed to be reproduced on commodity hardware without a GPU. Basic setup proceeds in four steps:
+\begin{enumerate}
+\item Clone the repository (\url{https://github.com/Mansee120/Music}) and enter the project directory.
+\item Create a virtual environment with \texttt{python -m venv .venv} and activate it.
+\item Install the lightweight CPU-only dependencies with \texttt{pip install -r requirements.txt} (NumPy, OpenCV, SciPy, Matplotlib, PyYAML). The optional neural backends (\texttt{torch}, \texttt{transformers}) enable MusicGen-style synthesis, BLIP captioning and CLAP scoring when available, and the pipeline degrades gracefully without them.
+\item Run \texttt{python main.py --demo} to execute the full pipeline on a synthesized four-scene clip, or \texttt{python web/app.py} to launch the browser interface at \texttt{http://127.0.0.1:8000}.
+\end{enumerate}
+The test suite is executed with \texttt{python -m unittest discover -s tests -v}, and the web application can also be built as a container from the provided Dockerfile. All artifacts---plans, audio, figures and the SQLite run database---are written to the \texttt{outputs/} and \texttt{data/} directories, so a fresh clone reproduces the reported behaviour deterministically for a fixed random seed.
+
 \section{Open Challenges and Future Directions}\label{sec:challenges}
 
 \begin{enumerate}

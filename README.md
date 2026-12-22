@@ -82,14 +82,36 @@ music-streamer/
   data/                   SQLite database (created at runtime)
 ```
 
-## Quick start
+## Setup
 
-Requires Python 3.10+.
+Requires Python 3.10+ and runs on CPU only - no GPU needed.
 
-```
-pip install -r requirements.txt
-python main.py --demo
-```
+1. Clone the repository and enter the project:
+
+   ```
+   git clone https://github.com/Mansee120/Music.git
+   cd Music
+   ```
+
+2. (Recommended) create and activate a virtual environment:
+
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate        # Windows
+   source .venv/bin/activate     # Linux / macOS
+   ```
+
+3. Install the dependencies (NumPy, OpenCV, SciPy, Matplotlib, PyYAML):
+
+   ```
+   pip install -r requirements.txt
+   ```
+
+4. Run the demo:
+
+   ```
+   python main.py --demo
+   ```
 
 The demo synthesizes a 24-second four-scene clip (peaceful, action, suspense,
 celebration) and runs the full pipeline on it. Use your own video with:
