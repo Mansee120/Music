@@ -1,0 +1,595 @@
+\documentclass[12pt,a4paper,final]{report}
+\usepackage[english]{babel}
+\usepackage[fleqn]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{mathptmx}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{mathptmx}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{setspace}
+
+{\renewcommand{\bibname}{References}}  
+\usepackage[backend=bibtex,style=numeric]{biblatex}
+\usepackage[%
+    a4paper,
+%   includeheadfoot,
+    head=0.762cm,  % distance from bottom of header to block of text aka \headsep e.g. \baselineskip
+    foot=0.762cm,  % distance from top of footer to block of text aka \footskip
+    headheight=12pt,     % height for the header block (no equivalent for footer)
+%   heightrounded,       % ensure an integer number of lines
+    marginparwidth=2cm,  % right marginal note width
+    marginparsep=2mm,    % distance from text block to marginal note box
+%   height=\textheight,  % height of the text block
+%   width=\textwidth,    % width of the text block
+    top=1.7cm,           % distance of the text block from the top of the page
+    bottom=1.4cm,
+    left=1.9cm,
+    right=1.9cm,
+%    showframe,           % show the main blocks
+%    verbose,             % show the values of the parameters in the log file
+]{geometry}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\lhead{\bfseries short title}
+\cfoot{PESMCOE, Department of Computer Engineering 2025 - 26}
+\rfoot{\bfseries \thepage}
+
+\usepackage[table]{xcolor}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\centering\arraybackslash}m{#1}}
+
+\renewcommand{\footrulewidth}{0.4pt}
+
+\title{Title}
+\graphicspath{ {Images/} }
+
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{eso-pic}
+
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\fontsize{16}{18}\bfseries}
+  {\thesection}
+  {1em}
+  {}
+\titleformat{\subsection}[block]
+  {\fontsize{14}{15}\bfseries}
+  {\thesubsection}
+  {1em}
+  {}
+
+\usepackage{blindtext}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\Huge\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\cftlottitlefont}{\hspace*{\fill}\Huge\bfseries}
+\renewcommand{\cftafterlottitle}{\hspace*{\fill}}
+\renewcommand{\cftloftitlefont}{\hspace*{\fill}\Huge\bfseries}
+\renewcommand{\cftafterloftitle}{\hspace*{\fill}}
+
+\newcommand{\abbrlabel}[1]{\makebox[6cm][l]{\textbf{#1}\ \dotfill}}
+\newenvironment{abbreviations}{\begin{list}{}{\renewcommand{\makelabel}{\abbrlabel}}}{\end{list}}
+
+\DeclareRobustCommand{\gobblefive}[5]{}
+\newcommand*{\SkipTocEntry}{\addtocontents{toc}{\gobblefive}}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+}
+\usepackage{sectsty}
+\addbibresource{References}
+\sectionfont{\fontsize{12}{18}\selectfont}
+\begin{document}
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\begin{center}
+\thispagestyle{empty}
+\vspace*{1cm}
+A RESEARCH PROJECT-I REPORT ON
+
+\vspace*{0.75cm}
+
+\Large
+Research Project Title
+\vspace*{0.75cm}
+
+
+\vspace*{0.5cm}
+SUBMITTED TO THE SAVITRIBAI PHULE PUNE UNIVERSITY, PUNE
+IN THE PARTIAL FULFILLMENT OF THE REQUIREMENTS
+FOR THE AWARD OF THE DEGREE 
+\vspace*{1cm}
+
+\textbf{
+Master of Technology
+}\\
+\large
+\textbf{
+Computer Engineering
+}\\
+\vspace*{1cm}
+\large
+Submitted by\\
+\vspace*{1cm}
+
+\textbf{PG Scholar Name} \\
+Roll No.:
+\vspace*{1cm}
+\linebreak
+Under the guidance of
+\linebreak
+\textbf{Guide Name}\\
+\normalsize
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=3.2cm, height=4.0cm]{logo.png}
+\end{center}
+\end{figure}
+
+\large
+\textbf{
+Department of Computer Engineering
+\linebreak
+P. E. S.'s Modern College of Engineering, Pune.} \\
+(An Autonomous Institute Affiliated to Savitribai Phule Pune University)
+\\ 
+\vspace*{0.5cm}
+\large
+Year 2025-2026
+\end{center}
+
+\newpage
+
+
+\thispagestyle{empty}
+\vspace*{1.3cm}
+\begin{center}
+\includegraphics[width=3.2cm, height=4.0cm]{logo.png}
+\end{center}
+\begin{center}
+\Large
+Progressive Education Society's \\
+\textbf{Modern College of Engineering} \\
+Shivajinagar, Pune - 411005. \\
+\large (An Autonomous Institute Affiliated to Savitribai Phule Pune University) \\
+\textbf{Department of Computer Engineering}\\
+
+\vspace{1cm}
+
+\underline{\textbf{CERTIFICATE}}
+
+\normalsize
+\vspace{0.5cm}
+This is to certify that the \textbf{Research Project - I} report entitled \\ \textbf{"Project Title"} \\ submitted by \\
+Name of the Student\\
+Roll No.:\\
+Academic Year: 2025-26\\
+\end{center}
+This bonafide work is carried out by the student under the supervision
+of GUIDE NAME and it is submitted towards the partial fulfillment
+of the requirement of Savitribai Phule Pune University, Pune for the award of the degree of Master of Technology (Computer Engineering).
+\vspace{1cm}\\
+Date: \vspace{1cm} \\
+(Name of Guide)
+\hspace*{2.5cm}(Prof. Dr. Mrs. S. A. Itkar) \\
+\hspace*{0.3cm}Internal Guide 	 
+\hspace{4.5cm}Head
+\hspace{5.5cm}External Examiner \\
+\hspace*{4.5cm}Department of Computer Engineering \\
+
+
+\thispagestyle{empty}
+\Large
+\begin{center}
+\chapter*{\centering Acknowledgement}
+\end{center}
+\normalsize
+It gives us pleasure in presenting the partial project report on \textbf{`Title'}.\\
+
+Firstly, we would like to express our indebtedness appreciation to our internal guide \textbf{Guide name}. His/Her constant guidance and advice played very important role in making the execution of the report. He/She always gave us his/her suggestions, that were crucial in making this report as flawless as possible.\\
+
+We would like to express our gratitude towards \textbf{Prof. Dr. Mrs. S. A. Itkar}  Head of Computer Engineering Department, PES Modern College of Engineering for her kind co-operation and encouragement which helped us during the completion of this report.\\
+
+Also we wish to thank our Principal, \textbf{Prof. Dr. Mrs. K. R. Joshi} and all faculty members for their whole hearted co-operation for completion of this report. We also thank our laboratory assistants for their valuable help in laboratory. \\
+
+Last but not the least, the backbone of our success and confidence lies solely on blessings of dear parents and lovely friends.
+
+\begin{flushright}
+Name of student\\
+
+\end{flushright}
+
+
+\pagestyle{plain} 
+\cleardoublepage
+\pagenumbering{gobble}
+\tableofcontents
+\newpage
+
+\pagenumbering{roman}
+\Large
+\chapter*{\centering Abstract}
+\normalsize
+Write Research Project abstract in 200 to 300 words. Present the information in a single paragraph without headings. A well-written abstract includes:
+The overall purpose of the study and the research problem, the basic design of the study, major findings or trends, interpretations and conclusions. The abstract is a crucial part of a research paper, as it's often the first thing readers encounter and can significantly impact whether they choose to read the complete document.
+\addcontentsline{toc}{chapter}{Abstract}
+\normalsize
+\noindent
+Write your Abstract
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+\chapter*{\centering List of Abbreviations}
+\begin{abbreviations}
+\item[NP] Non Polynomial Time
+\item[P] Polynomial Time
+\item[HTTP] Hyper Text Transfer Protocol
+\item[UDP] Uniform Datagram Protocol
+\item[TCP] Transmission Control Protocol
+\end{abbreviations}
+
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\newpage
+\pagestyle{fancy}
+ 
+\newcommand{\hsp}{\hspace{0pt}}
+\titleformat{\chapter}[hang]
+{\flushright\fontseries{b}\fontsize{80}{100}\selectfont}{\fontseries{b}\fontsize{72}{84}\selectfont\textcolor{black}\thechapter\hsp}{0pt}
+{.\\ \Huge\bfseries}
+[]\titlespacing*{\chapter}{0pt}{540pt}{20pt}	
+
+\pagenumbering{gobble}
+\pagenumbering{arabic}
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Introduction}
+\thispagestyle{empty}
+\newpage
+An effective research project introduction should clearly present the research topic, its significance. It should also provide necessary background information and, if applicable, state the research question or hypothesis. The introduction should engage the reader, establish the study's context, and should include citation  ~\cite{gamboa2004behavioral} of the papers for history and background.( length one page).
+\section{Motivation}
+\begin{enumerate}
+\item 
+Write Motivation
+\end{enumerate}
+
+\section{Problem Statement}
+Single statement defining problem and strategy to solve.
+\noindent
+%\newpage %uncomment this line for newpage
+\section{Objective}
+
+\begin{enumerate}
+
+    \item objectives of research should consider- research survey to discover new knowledge, designing and developing innovative solutions, Improving existing technologies, Solving specific technical problems, and Analysing results and Advancing knowledge and understanding within a technical field.
+
+    \item Research Objectives should be Specific, Measurable, Achievable,Relevant,Time-bound.
+    
+    \item 
+    
+    \item 
+    
+    \item 
+\end{enumerate}
+
+
+
+
+\section{Scope}
+\begin{enumerate}
+\item The scope of a research project defines its boundaries, outlining what will and will not be included in the research project.
+ 
+
+\item
+ 
+
+\item
+
+\item
+
+\item
+
+\end{enumerate}
+
+\newpage
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+
+\chapter{Literature Survey}
+\thispagestyle{empty}
+\newpage
+\section{Literature Survey}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt} % adjust column padding
+\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|p{3cm}|X|} 
+\hline
+\textbf{Paper Details} & \textbf{Technology used in paper} & 
+\textbf{Strength and weaknesses} & \textbf{Research Gap} \\ \hline
+
+citation, Author, title, journal,Year & write algorithm/technique & stregths and weaknesses & research gap that can be included in project \\ \hline
+
+&&& \\ \hline
+
+&&& \\ \hline
+
+&&& \\ \hline
+
+&&& \\ \hline
+
+add minimum 5 papers&&& \\ \hline
+
+\end{tabularx}
+\caption{Literature review of relevant papers and their contributions to the research project}
+\end{table}
+
+Literature review table and literature analysis with citations.
+\textbf
+{This is just a guideline. Delete it and add your own contents.} 
+\newpage
+
+
+
+\AddToShipoutPictureBG*{
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Software Requirements Specification}
+\thispagestyle{empty}
+\newpage
+\section{Introduction and Purpose}
+\section{Assumptions and Dependencies}
+\section{Functional Requirements}
+\subsection{System Feature 1(Functional Requirement)}
+\subsection{System Feature 2(Functional Requirement)}
+\subsection{....}
+\subsection{....}
+\section{External Interface Requirements}
+User Interfaces
+Hardware Interfaces
+Software Interfaces
+Communication Interfaces
+
+\section{Nonfunctional Requirements}
+Performance Requirements
+Safety Requirements
+Security Requirements
+Software Quality Attributes
+
+\section{System Requirements}
+Dataset Requirements
+Software Requirements
+Hardware Requirements
+
+\section{Project Timeline}
+System Implementation Plan
+
+\newpage
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{System Design}
+\thispagestyle{empty}
+\newpage
+\section{System Architecture}
+\section{Processing Steps}
+
+\section{System Diagrams}
+applicable other system diagrams-DFD and UML diagams- Usecase, class, sequence.
+
+
+\newpage
+
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Mathematical Model}
+\thispagestyle{empty}
+\newpage
+\section{Model Formulation}
+write mathematical formulas of the models used in system with explanation
+\section{Mathematical Model of System}
+write input-process-output mathematical model of the system
+\newpage
+
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Algorithmic Approach}
+\thispagestyle{empty}
+\newpage
+\section{Algorithm}
+write basic terminology and technology details
+write algorithm/ model details
+\section{Algorithm Analysis}
+Explain Algorithm working and Complexity with respect to dataset
+\newpage
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Datasets and Results}
+\thispagestyle{empty}
+\newpage
+\section{Datasets}
+Give all dataset details
+\section{Evaluation Metrics}
+Explain evaluation metrics with formulas
+\section{Results}
+Give partial results and expected results
+
+\newpage
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\chapter{Conclusion}
+\thispagestyle{empty}
+\newpage
+Include conclusion from the work done with minimum of 50 words.
+\newpage
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+
+
+\newpage
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+
+
+\addcontentsline{toc}{chapter}{References}
+\SkipTocEntry\chapter{References}
+\thispagestyle{empty}
+\newpage
+%\bibliographystyle{unsrt}
+
+\printbibliography[heading=none]% unsrt = sorted by citation order
+    % matches Reference.bib (no .bib extension) include bibitem of the paper citation in reference.bib file 
+\newpage
+
+\AddToShipoutPictureBG*{%
+\begin{tikzpicture}[overlay,remember picture]
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.7cm,-0.7cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.7cm,0.7cm) $);
+\draw[line width=1.5pt]
+    ($ (current page.north west) + (0.9cm,-0.9cm) $)
+    rectangle
+    ($ (current page.south east) + (-0.9cm,0.9cm) $);
+\end{tikzpicture}
+}
+\addcontentsline{toc}{chapter}{Appendix - A}
+\SkipTocEntry\chapter{Appendix - A}
+\thispagestyle{empty}
+\newpage
+Plagiarism Report
+\end{document}
+

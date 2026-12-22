@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "music-streamer"
+version = "1.1.0"
+description = "Scenario-aware multimodal music generation for video"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python>=4.8",
+    "scipy>=1.9",
+    "matplotlib>=3.6",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+neural = ["torch>=2.0", "transformers>=4.40"]
+dev = ["pyflakes"]
+
+[project.scripts]
+music-streamer = "music_streamer.cli:main"
+
+[tool.setuptools]
+packages = ["music_streamer", "web"]

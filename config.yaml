@@ -1,0 +1,32 @@
+# Chakudi runtime configuration.
+# Every key falls back to a default in chakudi/config.py.
+
+# --- Perception ---------------------------------------------------------
+sample_interval_s: 3.0     # sparse frame sampling interval (survey: Delta t = 3 s)
+adaptive_sampling: true    # sample early where visual change is high
+change_threshold: 0.05     # motion threshold for adaptive sampling
+captioner_backend: auto    # auto | blip | heuristic
+max_frames: 60
+
+# --- Planning -----------------------------------------------------------
+tempo_range: [60, 150]      # practical planning range in BPM
+intensity_range: [0.0, 1.0]
+
+# --- Generation ---------------------------------------------------------
+generator_backend: auto    # auto | musicgen | procedural
+sample_rate: 22050
+crossfade_s: 0.3
+seed: 42
+
+# --- Evaluation / refinement -------------------------------------------
+fitness_threshold: 0.72     # tau
+max_refinements: 2         # K_max
+temporal_tolerance_s: 1.5
+weights:
+  semantic: 0.35           # w_s
+  emotion: 0.25            # w_e
+  temporal: 0.30           # w_t
+  artifact: 0.10           # w_a
+
+# --- Output -------------------------------------------------------------
+output_dir: outputs

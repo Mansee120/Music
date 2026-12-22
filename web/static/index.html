@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Streamer - Video Soundtracking Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="bg-animation" aria-hidden="true">
+    <div class="aurora one"></div>
+    <div class="aurora two"></div>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo">&#9835;</span> Music Streamer
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="tagline">Scenario-aware video soundtracking</div>
+      <nav id="nav">
+        <button class="nav-item active" data-view="studio">Studio</button>
+        <button class="nav-item" data-view="history">History &amp; dashboard</button>
+        <button class="nav-item" data-view="moods">Mood library</button>
+        <button class="nav-item" data-view="listening">Listening test</button>
+        <button class="nav-item" data-view="batch">Batch processing</button>
+        <button class="nav-item" data-view="about">About</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="health-badge" class="health"><span class="dot">&#9679;</span> checking API...</span>
+        <button id="theme-toggle" class="theme-toggle" type="button">Light mode</button>
+        <select id="accent-select" class="accent-select" title="Accent color">
+          <option value="blue">Accent: Blue</option>
+          <option value="saffron">Accent: Saffron (Rama)</option>
+          <option value="emerald">Accent: Emerald</option>
+          <option value="rose">Accent: Rose</option>
+          <option value="violet">Accent: Violet</option>
+          <option value="cyan">Accent: Cyan</option>
+        </select>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      <!-- ===================================================== Studio -->
+      <section class="view active" id="view-studio">
+        <h1 class="page-title">Studio</h1>
+        <p class="page-sub">Generate a soundtrack that follows your video's scenes.</p>
+
+        <div class="panel">
+          <form id="run-form">
+            <div class="grid2">
+              <label class="field">
+                <span>Video clip</span>
+                <input type="file" id="video-input" accept="video/*">
+              </label>
+              <div class="field">
+                <span>Options</span>
+                <label class="checkbox inline">
+                  <input type="checkbox" id="demo-input" checked>
+                  Use the synthetic demo clip (4 scenes, 24&nbsp;s)
+                </label>
+              </div>
+            </div>
+            <div class="field">
+              <span>Scenario prompt</span>
+              <div class="chips" id="scenario-presets">
+                <button type="button" class="chip" data-scenario="epic fantasy soundtrack that builds during action">Epic action</button>
+                <button type="button" class="chip" data-scenario="eerie suspense score for a dark corridor">Eerie suspense</button>
+                <button type="button" class="chip" data-scenario="peaceful ambient music for a calm nature scene">Peaceful nature</button>
+                <button type="button" class="chip" data-scenario="emotional piano melody, melancholic and warm">Emotional piano</button>
+                <button type="button" class="chip" data-scenario="upbeat celebration music with drums for a festival">Festival celebration</button>
+              </div>
+              <textarea id="scenario-input" rows="3">epic fantasy soundtrack that builds during action</textarea>
+            </div>
+            <details>
+              <summary>Advanced settings</summary>
+              <div class="grid2">
+                <label class="field"><span>Sample interval (s)</span>
+                  <input type="number" id="opt-interval" min="0.5" max="10" step="0.5" value="3"></label>
+                <label class="field"><span>Max refinements</span>
+                  <input type="number" id="opt-refinements" min="0" max="5" step="1" value="2"></label>
+                <label class="field"><span>Seed</span>
+                  <input type="number" id="opt-seed" value="42"></label>
+                <label class="field"><span>Generator backend</span>
+                  <select id="opt-backend">
+                    <option value="">auto</option>
+                    <option value="procedural">procedural</option>
+                    <option value="musicgen">musicgen</option>
+                  </select></label>
+              </div>
+              <button type="button" id="save-defaults" class="mini">Save current settings as defaults</button>
+              <span id="defaults-status" class="hint"></span>
+            </details>
+            <button type="submit" id="run-btn" class="primary">Generate soundtrack</button>
+          </form>
+          <div id="status" class="status hidden"></div>
+        </div>
+
+        <section class="hidden" id="results">
+          <h2 class="section-title">Results</h2>
+          <div class="scores" id="score-cards"></div>
+
+          <div class="row">
+            <div class="card">
+              <h3>Audio-visual result</h3>
+              <video id="video-player" controls></video>
+              <audio id="audio-player" controls></audio>
+              <canvas id="waveform" height="72"></canvas>
+              <div class="links" id="download-links"></div>
+              <button id="share-btn" class="mini">Copy share link</button>
+              <button id="reseed-btn" class="mini">Re-synthesize with a new seed</button>
+            </div>
+            <div class="card">
+              <h3>Fitness &amp; plan timeline</h3>
+              <img id="figure-img" alt="Run report figure">
+              <h3 class="cover-title">Album cover</h3>
+              <img id="cover-img" class="cover" alt="Generated album cover">
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Music plan</h3>
+            <div class="timeline" id="plan-timeline"></div>
+            <table id="plan-table"></table>
+            <h3 class="piano-title">Piano roll</h3>
+            <canvas id="piano-roll" height="120"></canvas>
+            <details class="editor">
+              <summary>Edit plan (human-in-the-loop)</summary>
+              <p class="hint">Adjust moods, tempo, intensity or segment boundaries, then regenerate.
+                The edited plan is schema-validated before synthesis.</p>
+              <textarea id="plan-editor" rows="14" spellcheck="false"></textarea>
+              <button id="regenerate-btn" class="mini">Regenerate from edited plan</button>
+              <div id="regenerate-status" class="hint"></div>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Baseline comparison</h3>
+            <p class="hint">Re-evaluates this run's plan against ablated variants with the same evaluator:
+              text-only prompting (Baseline A) and caption structure without scenario fusion (Baseline B).</p>
+            <button id="compare-btn" class="mini">Compare with baselines</button>
+            <div id="comparison"></div>
+          </div>
+
+          <div class="card">
+            <h3>Variation grid</h3>
+            <p class="hint">Render several seeded variants of this plan, score each one, and keep the best.</p>
+            <button id="variations-btn" class="mini">Generate 4 variations</button>
+            <audio id="variation-audio" controls class="hidden"></audio>
+            <div id="variation-grid"></div>
+          </div>
+
+          <div class="row">
+            <div class="card">
+              <h3>Video event timeline</h3>
+              <ol class="events" id="event-list"></ol>
+            </div>
+            <div class="card">
+              <h3>Refinement loop</h3>
+              <div id="refinement-list"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================== History -->
+      <section class="view" id="view-history">
+        <h1 class="page-title">History &amp; dashboard</h1>
+        <p class="page-sub">Aggregate statistics and every run stored in the database.</p>
+        <div class="scores" id="stats-cards"></div>
+        <div class="panel">
+          <div class="toolbar">
+            <input type="search" id="history-search" placeholder="Search scenarios...">
+            <select id="history-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="best">Best score</option>
+              <option value="worst">Lowest score</option>
+            </select>
+            <a class="mini" id="export-csv" href="/api/runs/export.csv" target="_blank">Export CSV</a>
+          </div>
+          <canvas id="history-chart" height="130"></canvas>
+          <h2 class="section-title">Stored runs <span class="hint" id="history-count"></span></h2>
+          <table id="history-table">
+            <thead>
+              <tr><th></th><th>When</th><th>Scenario</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+          <div class="hint" id="history-empty">No runs stored yet - generate a soundtrack in the Studio.</div>
+        </div>
+        <div class="panel">
+          <h2 class="section-title">Compare two runs</h2>
+          <div class="grid2">
+            <label class="field"><span>Run A</span><select id="cmp-select-a"></select></label>
+            <label class="field"><span>Run B</span><select id="cmp-select-b"></select></label>
+          </div>
+          <button id="cmp-btn" class="mini">Compare</button>
+          <div id="cmp-output"></div>
+        </div>
+      </section>
+
+      <!-- ================================================ Mood library -->
+      <section class="view" id="view-moods">
+        <h1 class="page-title">Mood library</h1>
+        <p class="page-sub">Every mood in the planner's vocabulary - click a tile to listen to a preview.</p>
+        <div class="mood-grid" id="mood-grid"></div>
+        <audio id="mood-audio" controls class="mood-player hidden"></audio>
+      </section>
+
+      <!-- ================================================== Listening -->
+      <section class="view" id="view-listening">
+        <h1 class="page-title">Listening test (A/B)</h1>
+        <p class="page-sub">Compare two stored runs and vote on each criterion. Results are stored in the database.</p>
+        <div class="panel">
+          <div class="grid2">
+            <label class="field"><span>Run A</span><select id="ab-select-a"></select></label>
+            <label class="field"><span>Run B</span><select id="ab-select-b"></select></label>
+          </div>
+          <div class="row">
+            <div class="card"><h3>Run A</h3><audio id="ab-audio-a" controls></audio></div>
+            <div class="card"><h3>Run B</h3><audio id="ab-audio-b" controls></audio></div>
+          </div>
+          <table class="ab-table">
+            <thead><tr><th>Criterion</th><th>A</th><th>Tie</th><th>B</th></tr></thead>
+            <tbody id="ab-criteria"></tbody>
+          </table>
+          <button id="ab-submit" class="mini">Submit test</button>
+          <div id="ab-status" class="hint"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================== Batch -->
+      <section class="view" id="view-batch">
+        <h1 class="page-title">Batch processing</h1>
+        <p class="page-sub">Run several scenarios on the same clip. The video and settings from the Studio form are used.</p>
+        <div class="panel">
+          <textarea id="batch-scenarios" rows="4">epic fantasy action score
+eerie suspense for a dark corridor
+peaceful nature ambience</textarea>
+          <button id="batch-btn" class="mini">Queue batch</button>
+          <div id="batch-status"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================== About -->
+      <section class="view" id="view-about">
+        <h1 class="page-title">About</h1>
+        <p class="page-sub">What this project is and where the theory comes from.</p>
+        <div class="panel">
+          <p class="about-text">
+            Music Streamer generates a soundtrack for a video that follows its unfolding scenes.
+            It sparsely samples frames, captions them, builds an explicit event timeline, fuses
+            that timeline with your scenario text into a validated music plan, synthesizes the
+            audio, then scores and repairs the result in a bounded feedback loop. Everything runs
+            on commodity CPU hardware; optional neural backends (MusicGen, BLIP, CLAP) upgrade
+            the pipeline automatically when installed.
+          </p>
+          <div class="links">
+            <a href="/docs/survey_paper.pdf" target="_blank">Survey paper (PDF)</a>
+            <a href="/docs/main.tex" target="_blank">Report template</a>
+            <a href="/api/health" target="_blank">API health</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <button id="assistant-toggle" class="assistant-toggle" type="button">AI Assistant</button>
+  <div id="assistant-popup" class="assistant-popup hidden">
+    <div class="assistant-header">
+      <span>AI Assistant</span>
+      <button id="assistant-close" class="assistant-close" type="button">Close</button>
+    </div>
+    <div class="chat-log" id="chat-log">
+      <div class="chat-msg assistant">
+        <span class="chat-badge">EN</span>
+        Hello! Ask me anything about Music Streamer - how to run it, scenario prompts, scores, exports or the database. I reply in English, Marathi or Hindi.
+      </div>
+    </div>
+    <div class="chips" id="chat-suggestions">
+      <button type="button" class="chip" data-question="How do I run the project?">How do I run the project?</button>
+      <button type="button" class="chip" data-question="What does the total score mean?">What does the total score mean?</button>
+      <button type="button" class="chip" data-question="सिनारिओ कसा लिहायचा?">सिनारिओ कसा लिहायचा?</button>
+      <button type="button" class="chip" data-question="एक्सपोर्ट कसे करायचे?">एक्सपोर्ट कसे करायचे?</button>
+      <button type="button" class="chip" data-question="डेटाबेस क्या करता है?">डेटाबेस क्या करता है?</button>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" autocomplete="off"
+             placeholder="Type a question... / प्रश्न लिहा... / सवाल लिखें...">
+      <button type="submit" class="mini chat-send">Send</button>
+    </form>
+    <label class="checkbox inline chat-speak">
+      <input type="checkbox" id="chat-speak" checked>
+      Speak replies aloud
+    </label>
+    <div id="voice-support" class="hint"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

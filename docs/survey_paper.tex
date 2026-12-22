@@ -1,0 +1,303 @@
+\documentclass[journal, a4paper]{IEEEtran}
+%
+\usepackage[english]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{url}
+
+\begin{document}
+
+\title{Scenario-Aware Multimodal Music Generation for Video: A Survey of Temporal Event Alignment, Iterative Refinement, and Resource-Aware Deployment}
+
+\author{\IEEEauthorblockN{Damini Chhotulal Patil}
+\IEEEauthorblockA{Department of Computer Engineering\\
+P. E. S.'s Modern College of Engineering\\
+Shivajinagar, Pune 411005, India\\
+Under the guidance of\\
+Dr. Ms. D. V. Gore (Internal Guide) and Ms. V. A. Nemade (Co-Guide)}}
+
+\maketitle
+
+\begin{abstract}
+Music generation has advanced rapidly with generative artificial intelligence, yet producing soundtracks that follow the unfolding events of a video remains an open problem. This survey reviews the emerging field of multimodal, scenario-aware music generation for video, organizing prior work into text-to-music foundation models, video-conditioned generators, multimodal language-model systems, and embedding models used for evaluation. We examine how temporal event alignment can be achieved through sparse frame sampling, vision-language scene understanding, and structured music planning, and how feedback-guided refinement closes the loop between generation and evaluation using contrastive audio-text embeddings. A resource-aware design methodology that separates local video analysis from cloud-based synthesis is analyzed, together with benchmark datasets, objective metrics, and human evaluation protocols. Using a recently proposed scenario-aware framework as a case study, the reported evidence indicates that explicit temporal planning and iterative repair improve semantic, emotional, and temporal agreement over text-only and video-caption baselines at modest computational cost. Finally, we identify open challenges in long-form generation, musical continuity, evaluation subjectivity, and data licensing, and outline promising research directions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Music generation, multimodal learning, video-to-music, temporal alignment, feedback-guided refinement, vision-language models, contrastive audio-text embeddings.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{G}{enerative} artificial intelligence has transformed creative domains such as image synthesis, text generation, video creation, and music composition. Text-to-music systems including MusicLM \cite{musiclm}, MusicGen \cite{musicgen}, and Stable Audio \cite{stableaudio} have demonstrated the ability to generate high-quality musical compositions directly from natural language descriptions. Although these systems successfully capture general semantic concepts, they do not observe the temporal structure of a scene and therefore fail to synchronize generated music with visual events and scene progression when they are used for video soundtrack generation.
+
+Background music plays a significant role in storytelling, emotion enhancement, video production, gaming, advertising, and cinematic experiences. Traditional soundtrack creation requires experienced musicians and considerable manual effort. Automated soundtrack generation using artificial intelligence can substantially reduce production time and cost while enabling personalized content creation.
+
+Recent studies in video-conditioned music generation have shown promising results \cite{vidmuse, musdiff, mumullama, vidcrossmodal}; however, challenges remain in temporal alignment, multimodal fusion, computational resource requirements, and output refinement. Many existing solutions generate music directly from video captions or multimodal embeddings without constructing an explicit temporal representation of scene progression, and the evaluation of generated audio is usually performed once, without feeding the result back into the generation process.
+
+This survey systematizes the literature around these problems and analyzes a resource-aware scenario-based music generation framework that combines sparse video understanding, user scenario descriptions, temporal semantic planning, and feedback-guided refinement \cite{patil2026report}. The framework generates adaptive music that evolves according to scene changes while remaining computationally feasible on ordinary computing hardware through cloud-assisted music generation. The survey aims to improve the understanding of alignment between video events and generated music while maintaining efficient resource utilization and practical deployment.
+
+The main contributions of this survey are as follows:
+\begin{enumerate}
+\item A formulation of the video-to-music task and a five-dimensional design space covering conditioning signals, generator families, temporal control mechanisms, refinement strategies, and deployment models (Section~\ref{sec:formulation}).
+\item A structured review of text-to-music foundation models \cite{musiclm, musicgen, stableaudio} and video-conditioned or multimodal systems \cite{vidmuse, musdiff, mumullama, vidcrossmodal} (Sections~\ref{sec:t2m} and~\ref{sec:video}).
+\item An analysis of temporal event alignment techniques, including sparse frame sampling, vision-language scene understanding \cite{blip2, llava}, and structured music planning (Section~\ref{sec:alignment}).
+\item An analysis of scenario-aware fusion and feedback-guided refinement, including the composite fitness formulation built on contrastive audio-text embeddings \cite{clap} (Sections~\ref{sec:fusion} and~\ref{sec:refinement}).
+\item A discussion of resource-aware deployment, benchmark datasets, objective and subjective metrics, and empirical evidence from a case study \cite{patil2026report} (Sections~\ref{sec:deployment} and~\ref{sec:datasets}).
+\item An identification of open challenges and future research directions (Section~\ref{sec:challenges}).
+\end{enumerate}
+
+\section{Problem Formulation and Design Space}\label{sec:formulation}
+
+\subsection{Task Definition}
+Let the input space be defined by the tuple
+\begin{equation}
+I = (V, S),
+\end{equation}
+where $V$ represents the input video stream and $S$ denotes the user's natural language scenario prompt, for example ``ambient fantasy soundtrack that intensifies during action.'' The task is to produce an audio waveform $A$ whose duration matches $V$ and whose musical attributes---mood, tempo, intensity, and instrumentation---follow the temporal dynamics of the visual content while respecting the stylistic intentions expressed in $S$. Formally, the system implements a mapping
+\begin{equation}
+A = \mathcal{G}\big(\mathcal{P}(\mathcal{F}(S, \Phi_{\mathrm{VLM}}(V)))\big),
+\end{equation}
+where $\Phi_{\mathrm{VLM}}$ denotes a vision-language model that describes sampled frames, $\mathcal{F}$ fuses visual events with the scenario text, $\mathcal{P}$ produces a structured music plan, and $\mathcal{G}$ denotes a music generator.
+
+\subsection{Design Space}
+We characterize existing systems along five dimensions:
+\begin{enumerate}
+\item \emph{Conditioning signal}: text only \cite{musiclm, musicgen, stableaudio}, video captions, raw video features \cite{vidmuse, musdiff}, or a fused video-plus-scenario representation \cite{vidcrossmodal, patil2026report}.
+\item \emph{Generator family}: autoregressive language models over discrete audio tokens \cite{musiclm, musicgen}, latent diffusion \cite{stableaudio, musdiff}, or large multimodal language models that emit music tokens \cite{mumullama}.
+\item \emph{Temporal control}: none, implicit through cross-attention, or explicit through a plan of timed segments \cite{patil2026report}.
+\item \emph{Refinement strategy}: open-loop generation, or closed-loop regeneration guided by an evaluator \cite{clap, patil2026report}.
+\item \emph{Deployment model}: fully local inference, fully cloud inference, or a hybrid split between local perception and remote synthesis.
+\end{enumerate}
+Table~\ref{tab:comparison} summarizes representative systems along these dimensions.
+
+\begin{table*}[!t]
+\centering
+\caption{Design-space comparison of representative music generation systems. ``Partial'' denotes capabilities that exist only implicitly or are limited by the architecture.}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{2.3cm}|p{2.6cm}|p{2.5cm}|p{2.7cm}|p{2.3cm}|p{2.6cm}|}
+\hline
+\textbf{System} & \textbf{Conditioning} & \textbf{Generator} & \textbf{Temporal control} & \textbf{Refinement} & \textbf{Deployment / cost} \\
+\hline
+MusicLM \cite{musiclm} & Text, melody & Hierarchical autoregressive & None & None & Heavy; research-scale \\
+\hline
+MusicGen \cite{musicgen} & Text, melody & Single-stage autoregressive transformer & None (fixed duration) & None & Moderate; open weights \\
+\hline
+Stable Audio \cite{stableaudio} & Text, duration & Latent diffusion & Duration conditioning only & None & Fast single pass \\
+\hline
+VidMuse \cite{vidmuse} & Video features & Cross-attention generation & Partial (attention) & None & High training cost \\
+\hline
+MusDiff \cite{musdiff} & Video, text & Diffusion & Partial (event hints) & Iterative sampling only & Slow sampling \\
+\hline
+MuMu-LLaMA \cite{mumullama} & Multimodal instruction & LLM-mediated & Partial & None & Very large ($>$7B parameters) \\
+\hline
+Zhao \emph{et al.} \cite{vidcrossmodal} & Video, scene events & Cross-modal control & Explicit event awareness & None & High compute; no user-intent fusion \\
+\hline
+Case study framework \cite{patil2026report} & Video captions $+$ scenario & Pretrained T2M (MusicGen) & Explicit timed plan & Closed loop (CLAP-guided, bounded) & Hybrid local/cloud; commodity hardware \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Dimensions of Controllability}
+Musical controllability for video can be decomposed into four aspects: \emph{semantic} agreement between the prompt or scene and the audio content; \emph{emotional} agreement between the affective trajectory of the video and the valence-arousal profile of the music; \emph{temporal} agreement between scene transitions and musical shifts; and \emph{structural} coherence, meaning that adjacent segments connect musically. Each surveyed system addresses a subset of these aspects, and the combination---rather than any individual mechanism---determines soundtrack quality.
+
+\section{Text-to-Music Foundation Models}\label{sec:t2m}
+
+\subsection{MusicLM}
+MusicLM \cite{musiclm} formulates music generation as a hierarchical sequence-to-sequence problem operating on discrete audio tokens. Semantic tokens capture long-range musical structure while acoustic tokens preserve high-fidelity detail, and a stage-wise autoregressive decoder reconstructs the waveform. The model can be conditioned on text and on a hummed or played melody, demonstrating that musical attributes can be controlled through conditioning rather than through post-hoc editing. For soundtracking, MusicLM established that semantic-level conditioning is feasible, but it provides no mechanism to observe video time.
+
+\subsection{MusicGen}
+MusicGen \cite{musicgen} simplifies the pipeline to a single-stage autoregressive transformer over the multiple codebook streams of a neural audio codec, using an efficient token interleaving pattern that keeps the sequence length manageable. It supports text conditioning and melody conditioning, and it is trained on a large corpus of licensed music with text descriptions. Its open availability and strong acoustic quality make it a practical synthesis back end for planned soundtracks: given a structured segment description, the model can be invoked per segment. However, the model itself remains text-prompt driven and is incapable of autonomous video temporal synchronization, which must therefore be provided by an external planner \cite{patil2026report}.
+
+\subsection{Stable Audio}
+Stable Audio \cite{stableaudio} applies latent diffusion with timing conditioning, enabling fast generation of audio of a requested duration. Duration control is valuable for aligning a generated segment to a video segment boundary, and the fast single-pass inference suits resource-constrained pipelines. As with the other foundation models, the conditioning is textual and durational; scene semantics and event timing must be injected by the surrounding system.
+
+\subsection{Implications for Soundtracking}
+Taken together, the foundation models provide high acoustic quality and flexible text control, but none of them accepts a video timeline. They are therefore best viewed as \emph{synthesis primitives} inside a larger system that performs scene understanding, temporal planning, and evaluation. This architectural separation is the common pattern in all video-conditioned systems reviewed next.
+
+\section{Video-Conditioned and Multimodal Systems}\label{sec:video}
+
+\subsection{Direct Video Conditioning}
+VidMuse \cite{vidmuse} learns a joint video-music representation and conditions generation on video features through cross-attention, producing music that follows the visual content without an intermediate caption stage. Its strength is strong direct video conditioning; its weaknesses are that it ignores subjective scenario text---the user cannot express an artistic intention---and that it lacks a feedback-guided refinement loop when the generated audio diverges from the expected mood or timing.
+
+\subsection{Scene-Event-Aware Cross-Modal Control}
+Zhao \emph{et al.} \cite{vidcrossmodal} introduce scene event awareness into cross-modal controlled music generation, explicitly modeling visual events as control signals. This yields strong video conditioning and better event responsiveness than purely attentional approaches, but at high computational cost. Resource-aware implementation is missing, and user intent fusion is absent, so the music follows the video but not the creator's interpretation of it.
+
+\subsection{Diffusion-Based Generation}
+MusDiff \cite{musdiff} formulates multimodal music generation as a diffusion process, which provides strong multimodal alignment through iterative denoising. The iterative sampling procedure is slow, however, and temporal event synchronization across discrete scene cuts remains limited because diffusion sampling does not expose an explicit timeline to the model.
+
+\subsection{Multimodal Language Models}
+MuMu-LLaMA \cite{mumullama} unifies music understanding and generation in a single large multimodal language model, enabling instruction-style interaction across modalities. The unified architecture is expressive, but the model size (over seven billion parameters) implies prohibitive inference latency and memory requirements for commodity student hardware, restricting practical deployment.
+
+\subsection{Comparative Observations}
+Across this literature, three recurring gaps emerge. First, temporal control is either implicit (attention) or coarse (event hints), rather than explicit and inspectable. Second, user intent is rarely fused with video understanding. Third, evaluation is performed once, without closed-loop repair. These gaps motivate the planning-and-refinement architecture analyzed in the following sections.
+
+\section{Temporal Event Alignment}\label{sec:alignment}
+
+\subsection{Sparse Temporal Sampling}
+Full-rate video analysis is unnecessary for soundtracking because scene dynamics evolve slowly relative to frame rate. Given the full frame sequence $V = \{f_1, \ldots, f_N\}$, a sparse subset is sampled at a fixed interval $\Delta t$:
+\begin{equation}
+F = \{f_i \mid i = k\Delta t,\ k \in \mathbb{N},\ 0 \le k\Delta t \le \mathrm{Duration}(V)\}.
+\end{equation}
+With $\Delta t = 3.0$~s, a 30-second clip yields at most ten keyframes, and seeking to keyframes reduces decoding work to $O(M/(\mathrm{fps}\cdot\Delta t))$ steps for $M$ total video frames \cite{patil2026report}. The temporal resolution trade-off is evident: larger $\Delta t$ lowers cost but may miss rapid cuts, which suggests adaptive, content-driven sampling as a future refinement.
+
+\subsection{Scene Understanding with Vision-Language Models}
+Each sampled frame $f_i$ is captioned by a vision-language model $\Phi_{\mathrm{VLM}}$:
+\begin{equation}
+e_i = \Phi_{\mathrm{VLM}}(f_i).
+\end{equation}
+BLIP-2 \cite{blip2} couples a frozen image encoder to a frozen language model through a lightweight querying transformer, making captioning efficient on modest hardware. LLaVA \cite{llava} performs visual instruction tuning, producing richer, instruction-following descriptions at higher cost. The choice between them trades descriptive detail against latency and memory, and the sparse-sampling regime makes either model affordable on commodity machines.
+
+\subsection{Event Timeline Construction}
+Captions are arranged chronologically into an event timeline
+\begin{equation}
+E = \{(t_1, e_1), (t_2, e_2), \ldots, (t_m, e_m)\},
+\end{equation}
+which is the explicit temporal representation that most prior video-conditioned systems lack. Because it is symbolic and timestamped, the timeline can be inspected, edited, and aligned against scene boundaries before any audio is synthesized.
+
+\subsection{Temporal Semantic Alignment and Music Planning}
+The musical intent $M$ is discretized into an $n$-segment structured blueprint $P = \{p_1, \ldots, p_n\}$, where each segment is parameterized as
+\begin{equation}
+p_j = (\mathrm{start}_j, \mathrm{end}_j, \mathrm{mood}_j, \mathrm{intensity}_j, \mathrm{tempo}_j, \mathrm{instruments}_j),
+\end{equation}
+with $\mathrm{intensity}_j \in [0, 1]$ and $\mathrm{tempo}_j \in [40, 180]$~beats per minute (BPM) overall, and planning ranges of $[60, 150]$~BPM in practice \cite{patil2026report}. Narrative shift boundaries are detected by comparing consecutive events, and each scene segment receives a tempo and intensity allocation. The blueprint is emitted as validated JSON, which makes the plan machine-checkable and directly convertible into generator prompts.
+
+\subsection{Measuring Alignment}
+Temporal alignment is quantified as the fraction of ground-truth scene transitions matched by musical shifts:
+\begin{equation}
+S_t = \frac{N_{\mathrm{aligned}}}{N_{\mathrm{total}}},
+\end{equation}
+where $N_{\mathrm{total}}$ is the number of annotated transitions and $N_{\mathrm{aligned}}$ counts correctly aligned musical changes within a tolerance window \cite{patil2026report}. This definition is transparent but sensitive to annotation quality and tolerance choice, which we revisit in Section~\ref{sec:challenges}.
+
+\section{Scenario-Aware Fusion}\label{sec:fusion}
+
+The scenario text $S$ encodes the user's stylistic and emotional intent, which the video alone cannot express. Fusion combines $S$ with the event timeline $E$ into a unified musical intent,
+\begin{equation}
+M = f_{\mathrm{fuse}}(S, E),
+\end{equation}
+typically realized by prompting a language model with system instructions, a controlled mood vocabulary, and the timeline. The output is the structured plan of Section~\ref{sec:alignment}.
+
+Fusion addresses a known weakness of direct video conditioning \cite{vidmuse, vidcrossmodal}: music that follows the footage yet contradicts the creator's interpretation. Conversely, fusion introduces new risks. Language-model planners can hallucinate instruments or moods outside the valid vocabulary, so schema validation is essential; and fusion quality depends on caption fidelity, which motivates keeping the intermediate timeline auditable. A practical design principle, adopted in \cite{patil2026report}, is to constrain the planner to a fixed grammar of moods, tempo ranges, and intensity bounds so that invalid plans are rejected before synthesis.
+
+\section{Feedback-Guided Refinement}\label{sec:refinement}
+
+\subsection{Evaluation Embeddings}
+CLAP \cite{clap} learns a joint embedding space for audio and text through contrastive pretraining, enabling zero-shot semantic similarity. Given audio $A$ and scenario $S$ with normalized embeddings $\mathbf{e}_A$ and $\mathbf{e}_S$,
+\begin{equation}
+S_{\mathrm{semantic}} = \frac{\mathbf{e}_A^{\top}\mathbf{e}_S}{\|\mathbf{e}_A\|\,\|\mathbf{e}_S\|}.
+\end{equation}
+CLAP is effective as an evaluator, but it has so far mostly been used that way---as a one-shot metric---rather than embedded into an iterative closed-loop prompt refinement process.
+
+\subsection{Composite Fitness}
+Candidate audio is scored with a weighted fitness function that combines complementary signals:
+\begin{equation}
+S_{\mathrm{total}} = w_s S_{\mathrm{semantic}} + w_e S_{\mathrm{emotion}} + w_t S_{\mathrm{temporal}} - w_a C_{\mathrm{artifact}},
+\label{eq:fitness}
+\end{equation}
+where $S_{\mathrm{emotion}} \in [0,1]$ measures concordance between target and generated emotional valence, $S_{\mathrm{temporal}}$ is the alignment score of Section~\ref{sec:alignment}, and $C_{\mathrm{artifact}} \in [0,1]$ penalizes acoustic clipping and crossfade boundary discontinuities. Recommended calibration weights are $w_s = 0.35$, $w_e = 0.25$, $w_t = 0.30$, and $w_a = 0.10$ \cite{patil2026report}. The negative artifact term is notable: it discourages the loop from converging on acoustically degenerate candidates that happen to score well on embedding similarity.
+
+\subsection{Iterative Repair Loop}
+If $S_{\mathrm{total}}$ falls below a threshold $\tau$ (empirically $0.72$), the lowest-scoring component $c = \arg\min\{S_s, S_e, S_t\}$ is identified and the plan is revised with targeted corrective tags, such as ``increase percussion intensity at $t = 15$~s.'' Regeneration continues up to $K_{\max} = 2$ attempts, retaining the best candidate seen. Bounding the loop, rather than iterating to convergence, is a deliberate resource-awareness decision: each iteration costs a full cloud synthesis pass, so the maximum overhead is bounded at two additional generations.
+
+\subsection{Limitations and Risks}
+Three limitations deserve attention. First, CLAP-based similarity is genre-biased and weakly sensitive to fine temporal structure, so the semantic term may not detect misalignment that the temporal term must catch. Second, optimizing against a fixed evaluator risks \emph{reward hacking}---convergence toward music that the embedding model prefers rather than music that listeners prefer---which argues for human evaluation alongside the loop. Third, emotion concordance relies on an auxiliary classifier whose own errors propagate into the fitness score. Stronger evaluators, including beat-tracking and onset-based temporal measures, are natural extensions.
+
+\section{Resource-Aware Deployment}\label{sec:deployment}
+
+Resource awareness is not an optimization detail but a first-class design constraint for research environments without high-end GPUs. The hybrid architecture of \cite{patil2026report} partitions work as follows. Perception---frame extraction, captioning, and embedding computation---runs locally, where sparse sampling caps RAM below 4~GB on an 8~GB workstation. Synthesis---the Memory- and compute-intensive music generation---is delegated to cloud inference APIs. Reliability mechanisms include asynchronous upload endpoints, WebSocket progress channels, and graceful degradation to a fallback soundtrack when an API times out.
+
+The end-to-end latency target is 45~s for a 30-second clip, and the reported average of 37.4~s is within budget (Section~\ref{sec:datasets}). The principal trade-off is privacy: delegating synthesis to the cloud means that derived prompts, and potentially source media, leave the local device, which should be disclosed to users. Caching of model weights, captions, and generated segments further reduces repeated cost. Complexity is bounded throughout: sampling runs in $O(M)$ with sparse decoding, captioning in $O(K \cdot C_{\mathrm{VLM}})$ for $K = 5$--$10$ frames, and generation in $O(L_{\mathrm{audio}})$ per iteration with at most two refinement loops \cite{patil2026report}.
+
+\section{Datasets, Metrics, and Empirical Evidence}\label{sec:datasets}
+
+\subsection{Datasets}
+A dedicated benchmark of 50 curated short clips (15--30~s) spanning five cinematic narrative categories was constructed for the case study \cite{patil2026report}: \emph{Suspense} (stealthy movements, dark corridors, sudden shocks), \emph{Action} (vehicular pursuits, martial arts, dynamic camera motion), \emph{Peaceful} (nature vistas, river flows, meditative scenery), \emph{Emotional} (expressive human interactions, melancholic reflection), and \emph{Celebration} (festivals, dance, cheerful gatherings), with ten clips per category. Each entry carries ground-truth metadata: duration, timestamped visual event descriptions, scenario text, intended mood trajectory, and target BPM. The scarcity of public video-music corpora with mood and transition annotations remains a general obstacle to reproducibility in this field.
+
+\subsection{Objective Metrics}
+The following metrics are used in the literature and in the case study: CLAP-based semantic similarity $S_s$; temporal alignment $S_t$ (Section~\ref{sec:alignment}); emotion agreement $S_e$ via valence-arousal correlation; the Fr\'echet Audio Distance (FAD) for distributional audio quality; and computational cost, measured as CPU/RAM utilization and wall-clock time per clip. No single metric captures soundtrack quality, so composite reporting is standard.
+
+\subsection{Human Evaluation}
+Subjective protocols---listening tests with Likert ratings for naturalness, emotional appropriateness, and synchronization---remain indispensable because embedding metrics correlate imperfectly with human judgment. Reported evaluations in this line of work are typically small-scale, so effect sizes should be interpreted cautiously.
+
+\subsection{Case Study Results}
+Table~\ref{tab:results} reproduces the comparative results reported in \cite{patil2026report} for three configurations: a text-only baseline, a video-caption baseline, and the full pipeline combining temporal semantic alignment (TSA), scenario-aware fusion (SAF), and feedback-guided refinement (FGR).
+
+\begin{table}[!t]
+\centering
+\caption{Performance comparison between baseline methods and the proposed framework, as reported in \cite{patil2026report}.}
+\label{tab:results}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{2.2cm}|c|c|c|c|}
+\hline
+\textbf{Method} & $\mathbf{S_s}$ & $\mathbf{S_t}$ & $\mathbf{S_e}$ & \textbf{Runtime} \\
+\hline
+Baseline A (text-only) & 0.612 & 0.324 & 0.587 & 18.2~s \\
+\hline
+Baseline B (video caption) & 0.704 & 0.491 & 0.642 & 28.5~s \\
+\hline
+Proposed (TSA+SAF+FGR) & \textbf{0.841} & \textbf{0.826} & \textbf{0.819} & 37.4~s \\
+\hline
+\end{tabular}
+\end{table}
+
+Three observations follow. First, adding video captions improves temporal alignment over text-only prompting (0.324 to 0.491), confirming that visual grounding matters. Second, explicit temporal planning raises alignment to 0.826---more than 33 percentage points over the caption baseline---while semantic similarity rises to 0.841 and emotion agreement to 0.819. Third, the gains cost about 9~s of additional runtime relative to the caption baseline, still within the 45~s budget. The results should be read as evidence for the architecture rather than as a definitive benchmark: the evaluation set is small (50 clips), the proposed system's metrics come from the same embedding family used in its optimization loop, and no statistical significance testing is reported.
+
+\section{Open Challenges and Future Directions}\label{sec:challenges}
+
+\begin{enumerate}
+\item \emph{Long-form generation.} Current systems target 15--30~s clips. Extending to minutes requires hierarchical planning and memory of earlier musical material.
+\item \emph{Musical continuity.} Crossfading adjacent segments can mask but not resolve harmonic discontinuity. Planning key and motif persistence across segments is an open problem.
+\item \emph{Adaptive temporal segmentation.} Fixed $\Delta t$ sampling may miss rapid cuts; content-driven sampling that allocates frames where visual change is high is a promising direction.
+\item \emph{Evaluation subjectivity.} Embedding-based metrics are proxies. Larger human studies with inter-rater reliability reporting are needed, as are temporal metrics grounded in beat and onset detection.
+\item \emph{Data and licensing.} Video-music paired data with annotations is scarce, and the provenance and licensing of training corpora for foundation models require careful attention in both research and deployment.
+\item \emph{Efficiency and latency.} The hybrid local/cloud split is pragmatic, but privacy-preserving on-device synthesis and distillation of large multimodal models remain active targets.
+\item \emph{Personalization and intent fidelity.} Scenario text is currently fused through a planning prompt; richer interaction---iterative user feedback, style references, or editable timelines---could improve intent fidelity.
+\item \emph{Reward hacking in closed loops.} Refinement against a fixed evaluator can overfit the metric; diversity-preserving or human-in-the-loop selection strategies merit study.
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+
+This survey organized the literature on scenario-aware multimodal music generation for video around a five-dimensional design space and analyzed the mechanisms that distinguish recent systems: sparse video understanding, vision-language scene description, explicit temporal semantic alignment, structured music planning, and feedback-guided refinement. Text-to-music foundation models provide strong acoustic quality but no temporal grounding; video-conditioned and multimodal systems add grounding but typically lack explicit, inspectable timelines, user-intent fusion, or closed-loop repair. The case study evidence indicates that a resource-aware architecture combining these mechanisms improves semantic, temporal, and emotional agreement over text-only and video-caption baselines while remaining within a commodity-hardware budget. Future work will focus on adaptive temporal segmentation, enhanced music continuity, stronger temporal evaluators, and larger-scale user evaluations.
+
+\section*{Acknowledgment}
+The author sincerely thanks Dr. Ms. D. V. Gore (Internal Guide) and Ms. V. A. Nemade (Co-Guide) for their constant guidance and encouragement, and Prof. Dr. Mrs. S. A. Itkar, Head of the Department of Computer Engineering, and Principal Prof. Dr. Mrs. K. R. Joshi, P. E. S.'s Modern College of Engineering, Pune, for their support. The author is also grateful to the faculty and laboratory staff of the department for their cooperation.
+
+\begin{thebibliography}{11}
+
+\bibitem{musiclm}
+A. Agostinelli \emph{et al.}, ``MusicLM: Generating music from text,'' \emph{arXiv preprint arXiv:2301.11325}, 2023.
+
+\bibitem{musicgen}
+J. Copet \emph{et al.}, ``Simple and controllable music generation,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36, 2024, pp.~47704--47721.
+
+\bibitem{stableaudio}
+Z. Evans \emph{et al.}, ``Stable Audio: Latent diffusion for controllable fast audio generation,'' \emph{arXiv preprint arXiv:2404.10301}, 2024.
+
+\bibitem{vidmuse}
+E. Huang, D. Chen, and A. Wang, ``VidMuse: A simple video-to-music generation framework with multi-modal alignment,'' in \emph{Proc. European Conference on Computer Vision (ECCV)}, 2024, pp.~301--318.
+
+\bibitem{musdiff}
+J.-W. Kim, S.-H. Park, and M.-K. Lee, ``MusDiff: Multi-modal diffusion framework for coherent background music generation,'' \emph{ACM Multimedia Systems}, vol.~31, no.~1, pp.~45--59, 2025.
+
+\bibitem{mumullama}
+M. Zhang, C. Wang, and H. Sun, ``MuMu-LLaMA: Multi-modal music understanding and generation via large language models,'' \emph{IEEE Trans. Multimedia}, vol.~28, pp.~1120--1135, 2026.
+
+\bibitem{vidcrossmodal}
+P. Zhao, W. Tan, and Z. Lin, ``Video-driven cross-modal controlled music generation with scene event awareness,'' \emph{IEEE Signal Processing Letters}, vol.~33, pp.~201--212, 2026.
+
+\bibitem{patil2026report}
+D. C. Patil, ``A multimodal framework for scenario-aware music generation from video and text using temporal event alignment and iterative refinement,'' Seminar-III Report, Dept. of Computer Engineering, P.~E.~S.'s Modern College of Engineering, Pune, India, 2026.
+
+\bibitem{blip2}
+J. Li, D. Li, S. Savarese, and S. Hoi, ``BLIP-2: Bootstrapping language-image pre-training with frozen image encoders and large language models,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2023, pp.~19730--19742.
+
+\bibitem{llava}
+H. Liu, C. Li, Q. Wu, and Y. J. Lee, ``Visual instruction tuning,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36, 2023.
+
+\bibitem{clap}
+Y. Wu \emph{et al.}, ``Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation,'' in \emph{Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)}, 2023, pp.~1--5.
+
+\end{thebibliography}
+
+\end{document}
