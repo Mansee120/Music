@@ -11,6 +11,13 @@ builds during action"), Music Streamer produces a soundtrack whose mood, tempo
 and intensity follow the unfolding scenes, then evaluates and repairs its own
 output in a bounded feedback loop.
 
+## Links
+
+- Repository: https://github.com/Mansee120/Music
+- Survey paper: [`docs/survey_paper.pdf`](docs/survey_paper.pdf) (also served at
+  `http://127.0.0.1:8000/docs/survey_paper.pdf` while the web app runs)
+- Report template and references: `docs/main.tex`, `docs/References.bib`
+
 ## Pipeline
 
 ```
